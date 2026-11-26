@@ -1,0 +1,18 @@
+[project]
+name = "streamlit-flagsmith"
+version = "0.1.0"
+description = "Flagsmith A/B testing for Streamlit apps: stable visitor IDs, exposures and conversions done right."
+readme = "README.md"
+authors = [
+    { name = "sduvvuri26", email = "42085381+sduvvuri26@users.noreply.github.com" }
+]
+requires-python = ">=3.11"
+license = "MIT"
+dependencies = [
+    "flagsmith>=6.6",
+    "streamlit>=1.67",
+]
+
+[build-system]
+requires = ["uv_build>=0.13.7,<0.14.0"]
+build-backend = "uv_build"
