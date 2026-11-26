@@ -21,6 +21,7 @@ from __future__ import annotations
 import re
 
 import streamlit as st
+from streamlit.errors import StreamlitDuplicateElementKey
 
 COOKIE_NAME = "sf_visitor_id"
 _SESSION_KEY = "_streamlit_flagsmith_visitor_id"
@@ -82,13 +83,18 @@ def visitor_id(*, key: str = "streamlit_flagsmith_visitor_id") -> str | None:
         return from_cookie
 
     # 2. Ask the browser (creates the cookie if needed).
-    result = _mount(
-        key=key,
-        data={"cookie_name": COOKIE_NAME, "max_age": _ONE_YEAR_SECONDS},
-        default={"visitor_id": None},
-        height=0,
-        on_visitor_id_change=lambda: None,
-    )
+    try:
+        result = _mount(
+            key=key,
+            data={"cookie_name": COOKIE_NAME, "max_age": _ONE_YEAR_SECONDS},
+            default={"visitor_id": None},
+            height=0,
+            on_visitor_id_change=lambda: None,
+        )
+    except StreamlitDuplicateElementKey:
+        # Already asked the browser earlier in this same run (visitor_id()
+        # called twice before the reply arrived). Still waiting: no ID yet.
+        return None
     from_browser = _clean(result.visitor_id)
     if from_browser:
         st.session_state[_SESSION_KEY] = from_browser

@@ -144,7 +144,12 @@ class Experiment:
     @property
     def visitor_id(self) -> str | None:
         """The ID used for this visitor's flags and events (None on first load)."""
-        return self._identifier or _cookie_visitor_id()
+        if self._identifier is None:
+            vid = _cookie_visitor_id()
+            if vid is None:
+                return None
+            self._identifier = vid
+        return self._identifier
 
     # -- what they see ---------------------------------------------------------
 
