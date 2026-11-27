@@ -20,7 +20,7 @@ Built for the [Toggle Wars hackathon](https://www.wemakedevs.org/hackathons/flag
 
 ---
 
-## The problem
+## The Problem
 
 To run an A/B test, an app has to do three things:
 
