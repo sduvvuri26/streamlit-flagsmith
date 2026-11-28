@@ -263,6 +263,8 @@ In Flagsmith, that's one segment override on the `compact_matchup` flag. No code
 
 ![The compact_matchup flag's Segment Overrides tab, with mobile_visitors enabled](docs/images/segments-flagsmith.png)
 
+The compact view is just one example. Target on any trait: `device`, `locale` and `timezone` from `browser_traits()`, or your own, e.g. `traits={**browser_traits(), "plan": "pro"}`, then create the matching segment in Flagsmith and put whatever you like inside the `if`.
+
 ---
 
 ## What's new vs. pre-existing (hackathon disclosure)
