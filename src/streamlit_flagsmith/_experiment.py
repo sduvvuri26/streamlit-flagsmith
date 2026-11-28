@@ -29,7 +29,7 @@ import logging
 import os
 import re
 from dataclasses import dataclass
-from typing import Any, Iterable
+from typing import Any, Iterable, Mapping
 
 import streamlit as st
 from flagsmith import Flagsmith
@@ -83,6 +83,16 @@ def events_url_for(api_url: str) -> str | None:
     return url
 
 
+def _settings(
+    environment_key: str | None, api_url: str | None, events_url: str | None
+) -> tuple[str | None, str, str | None]:
+    """Arguments first, then st.secrets["flagsmith"], then FLAGSMITH_* env vars."""
+    key = environment_key or _secret("environment_key")
+    api = api_url or _secret("api_url") or CLOUD_API_URL
+    events = events_url or _secret("events_url") or events_url_for(api)
+    return key, api, events
+
+
 @st.cache_resource(show_spinner=False)
 def _client(environment_key: str, api_url: str, events_url: str | None) -> Flagsmith:
     config = EventProcessorConfig(events_api_url=events_url) if events_url else None
@@ -112,6 +122,9 @@ class Experiment:
         Flagsmith would otherwise silently ignore.
     :param identifier: use your own user ID (e.g. from ``st.user``) instead
         of the anonymous cookie ID.
+    :param traits: traits sent with the identity, e.g. ``browser_traits()``,
+        so Flagsmith segments can target or exclude visitors. Sent once, with
+        the first flag request of the session.
     :param environment_key, api_url, events_url: override the settings read
         from ``st.secrets["flagsmith"]`` / ``FLAGSMITH_*`` env vars.
     """
@@ -123,19 +136,21 @@ class Experiment:
         control: Any = "A",
         events: Iterable[str] | None = None,
         identifier: str | None = None,
+        traits: Mapping[str, Any] | None = None,
         environment_key: str | None = None,
         api_url: str | None = None,
         events_url: str | None = None,
     ) -> None:
         self.feature = feature
+        self.traits = dict(traits) if traits else None
         self.control = control
         self.events = frozenset(events) if events is not None else None
         for name in self.events or ():
             _check_event_name(name)
 
-        self._environment_key = environment_key or _secret("environment_key")
-        self._api_url = api_url or _secret("api_url") or CLOUD_API_URL
-        self._events_url = events_url or _secret("events_url") or events_url_for(self._api_url)
+        self._environment_key, self._api_url, self._events_url = _settings(
+            environment_key, api_url, events_url
+        )
         self._identifier = identifier
         self._assignment: _Assignment | None = None
 
@@ -203,7 +218,7 @@ class Experiment:
             client = _client(self._environment_key, self._api_url, self._events_url)
             # Records the exposure, but only if an experiment is running and
             # this visitor is enrolled in it.
-            flag = client.get_experiment_flag(self.feature, identifier=vid)
+            flag = client.get_experiment_flag(self.feature, identifier=vid, traits=self.traits)
         except Exception as exc:  # network down, bad key, ...
             logger.warning(
                 "streamlit-flagsmith: couldn't get %r from Flagsmith (%s); "

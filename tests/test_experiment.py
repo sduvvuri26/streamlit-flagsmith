@@ -17,10 +17,12 @@ class FakeClient:
         self.value, self.enabled, self.in_experiment = value, enabled, in_experiment
         self.fail, self.default = fail, default
         self.flag_calls: list[tuple[str, str]] = []
+        self.traits_seen: list[object] = []
         self.events: list[tuple[str, str, object]] = []
 
-    def get_experiment_flag(self, feature, identifier):
+    def get_experiment_flag(self, feature, identifier, traits=None):
         self.flag_calls.append((feature, identifier))
+        self.traits_seen.append(traits)
         if self.fail:
             raise ConnectionError("Flagsmith is down")
         if self.default:
