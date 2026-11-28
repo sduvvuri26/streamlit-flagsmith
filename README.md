@@ -211,16 +211,6 @@ Flagsmith is the decision-maker and the scorekeeper. This package is the wiring 
 | **Rolling out the winner** | The same flag serves `B` to everyone, with no code change or redeploy. |
 | **Traits + segments** | `device` trait from the browser; segment `mobile_visitors` (`device` = `mobile`) turns on `compact_matchup` for phones through a segment override. |
 
-### Segments in action
-
-The same Matchup page, one visit from a laptop and one from a phone. `browser_traits()` sends `device`, the `mobile_visitors` segment matches the phone, and `feature("compact_matchup")` comes back enabled only there: 3 rivalries instead of 6, and a "Compact view" label.
-
-![Laptop (left) gets the full layout; phone (right) gets the compact layout](docs/images/segments-laptop-vs-phone.png)
-
-In Flagsmith, that's one segment override on the `compact_matchup` flag. No code change is needed to turn it on or off.
-
-![The compact_matchup flag's Segment Overrides tab, with mobile_visitors enabled](docs/images/segments-flagsmith.png)
-
 ### Real run (self-hosted)
 
 I wired the package into one page of my own Streamlit app (see below), then created the experiment `matchup-layout-v1`:
@@ -262,6 +252,16 @@ What worked:
    ```
 
 Experimentation is in beta, so this may change in later versions.
+
+### Segments in action
+
+Beyond the A/B test, the same package does targeting. Here's the same Matchup page, one visit from a laptop and one from a phone. `browser_traits()` sends `device`, the `mobile_visitors` segment matches the phone, and `feature("compact_matchup")` comes back enabled only there: 3 rivalries instead of 6, and a "Compact view" label.
+
+![Laptop (left) gets the full layout; phone (right) gets the compact layout](docs/images/segments-laptop-vs-phone.png)
+
+In Flagsmith, that's one segment override on the `compact_matchup` flag. No code change is needed to turn it on or off.
+
+![The compact_matchup flag's Segment Overrides tab, with mobile_visitors enabled](docs/images/segments-flagsmith.png)
 
 ---
 
