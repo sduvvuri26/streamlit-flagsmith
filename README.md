@@ -230,6 +230,10 @@ I wired the package into one page of my own Streamlit app (see below), then crea
 - **Flagsmith's verdict:** B beats A, **+39.3% lift, 98% chance to be best** (observed 42.2% vs 30.3%).
 - **Rollout:** after ending the experiment, B is served to 100% of visitors through the same flag. I checked 100 new identities (all B) and fresh browser visitors (all saw layout B).
 
+![Flagsmith's results page for matchup-layout-v1: 400 enrolled, Variant (layout B) wins with a 98% chance to be best and +39.3% lift](docs/images/experiment-results.png)
+
+*Flagsmith calls the versions **Control** (layout A) and **Variant** (layout B).*
+
 > The traffic is **simulated**: the events are genuine, the people aren't. The app isn't public yet.
 
 ```bash
