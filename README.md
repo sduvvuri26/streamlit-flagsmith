@@ -2,6 +2,8 @@
 
 **A/B test any Streamlit app with Flagsmith Experimentation, without the subtle bugs.**
 
+▶️ **[Watch the 3-minute demo](https://youtu.be/GiokeS2wJBY)**: the problem, the fix, and a real experiment on self-hosted Flagsmith.
+
 ```python
 from streamlit_flagsmith import Experiment
 
