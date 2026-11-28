@@ -124,6 +124,8 @@ def test_feature_fallback(monkeypatch, kwargs):
 
 
 def test_feature_without_key_uses_default(monkeypatch):
+    # Hide any real key (secrets.toml / env) so this never reaches a real Flagsmith.
+    monkeypatch.setattr(exp_mod, "_secret", lambda name: None)
     monkeypatch.delenv("FLAGSMITH_ENVIRONMENT_KEY", raising=False)
 
     def keyless():
