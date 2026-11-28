@@ -61,6 +61,7 @@ This has come up in Streamlit's own tracker: [#6545 "Get unique identifier for e
 | Self-hosted events | The events URL is derived from your `api_url`, so events go to *your* server. |
 | Flagsmith down / flag missing / flag disabled | It shows the control and logs a warning. The page never crashes. |
 | Buffered events on shutdown | The client is closed on exit, so buffered events are flushed. |
+| Targeting with segments | `browser_traits()` turns what Streamlit knows about the browser (`device`, `locale`, `timezone`) into Flagsmith traits. `feature()` and `Experiment(traits=...)` send them, so dashboard segments decide who sees what. |
 
 **Honest note:** generic Streamlit cookie libraries already exist (`streamlit-cookies-controller`, `extra-streamlit-components`, and others). The cookie on its own isn't the new part. What's new is the **Flagsmith experiment flow built on a stable identity**: exposures, conversions, caching, self-hosted events and fallback, in a few lines. I couldn't find any existing Streamlit + Flagsmith integration (checked PyPI, GitHub and the Streamlit components gallery).
 
@@ -162,6 +163,33 @@ Open it in two browsers. Each gets its own ID and variant, and refreshing never 
 - `events=[...]`: the conversion names this experiment may send; anything else raises `ValueError`.
 - `identifier=`: pass your own user ID (e.g. from `st.user`) if your app has logins.
 
+### `feature(name, *, default=None, traits=None, identifier=None, ...)`
+
+A normal (non-experiment) flag for this visitor, for rollouts and segment targeting. It returns a `FeatureState` with `.enabled`, `.value` and `.source`, and is truthy when enabled. It uses the same visitor ID, settings, one-call-per-session caching and fallback as `Experiment`, but records no exposure.
+
+### `browser_traits()`
+
+`{"device": "mobile" | "tablet" | "desktop", "locale": "en-GB", "timezone": "Asia/Kolkata"}`, built from `st.context`. The device is a rough guess from the User-Agent; iPads on iPadOS 13+ present themselves as Macs, so they count as desktop. With remote evaluation, Flagsmith **stores traits on the identity**, so only send what you're happy to keep there.
+
+### Targeting example: a compact view for mobile visitors
+
+```python
+from streamlit_flagsmith import browser_traits, feature
+
+if feature("compact_matchup", traits=browser_traits()):
+    compact_layout()
+else:
+    full_layout()
+```
+
+In Flagsmith:
+
+1. Create the flag `compact_matchup`, **off** by default.
+2. Create the segment `mobile_visitors` with the rule: trait `device` · Exactly Matches · `mobile`.
+3. On the flag, add a **segment override** for `mobile_visitors`, Enabled.
+
+Phones get the compact view and desktops don't. Switch the override off and everyone gets the full view, with no redeploy. To try it on a Mac, use Safari → Develop → **Responsive Design Mode** → pick an iPhone, then reload. That changes the User-Agent, not only the window size.
+
 ### `visitor_id()`
 
 The stable anonymous ID on its own, if you want it for something else (analytics, your own flags).
@@ -181,6 +209,7 @@ Flagsmith is the decision-maker and the scorekeeper. This package is the wiring 
 | **Warehouse: Flagsmith database** | Self-hosted event storage in Flagsmith's Postgres. |
 | **Results page** | Bayesian verdict: chance to be best, lift, credible interval. |
 | **Rolling out the winner** | The same flag serves `B` to everyone, with no code change or redeploy. |
+| **Traits + segments** | `device` trait from the browser; segment `mobile_visitors` (`device` = `mobile`) turns on `compact_matchup` for phones through a segment override. |
 
 ### Real run (self-hosted)
 
@@ -228,7 +257,8 @@ Experimentation is in beta, so this may change in later versions.
 - **Pre-existing:** my own cricket stats Streamlit app, used **only as the demo**. It's private, runs locally, and isn't part of this repo. The hackathon changes to it are on one page (the batter vs bowler "Matchup" page):
   - added `streamlit-flagsmith` as a dependency;
   - layout **B**: a new "Popular rivalries" row of one-click matchup buttons;
-  - the conversion: a visitor explores a matchup other than the one they landed on (`exp.track("matchup_compared")`).
+  - the conversion: a visitor explores a matchup other than the one they landed on (`exp.track("matchup_compared")`);
+  - a **compact view for mobile visitors** (flag `compact_matchup` + segment `mobile_visitors`): 3 rivalries instead of 6, 3 stat tiles with the rest under "More stats", and the wide opponents table folded away.
 
   Layout A is the page as it was. The import is guarded, so the page still works without the package.
 
@@ -245,7 +275,7 @@ Experimentation is in beta, so this may change in later versions.
 
 ```bash
 uv sync
-uv run pytest            # 21 tests: fake Flagsmith client + Streamlit AppTest
+uv run pytest            # 36 tests: fake Flagsmith client + Streamlit AppTest
 uv run streamlit run examples/visitor_id_demo.py
 ```
 
@@ -253,6 +283,8 @@ uv run streamlit run examples/visitor_id_demo.py
 src/streamlit_flagsmith/
   _visitor.py      cookie visitor ID (Components v2 inline JS + st.context.cookies fast path)
   _experiment.py   Experiment: variant, exposure, conversions, fallback, self-hosted events
+  _feature.py      feature(): plain flags for the visitor (rollouts, segment targeting)
+  _traits.py       browser_traits(): device / locale / timezone from st.context
 examples/          demo pages and the traffic simulator
 tests/
 ```
