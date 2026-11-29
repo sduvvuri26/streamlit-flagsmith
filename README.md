@@ -234,6 +234,8 @@ uv run python examples/simulate_traffic.py --visitors 400 --rate-a 0.30 --rate-b
 
 ### Gotcha: rolling out the winner on self-hosted Flagsmith 2.294.0
 
+> **Fixed in Flagsmith v2.295.0** ([#9018](https://github.com/Flagsmith/flagsmith/pull/9018)): **End Experiment** now asks which version to serve and removes the experiment's override. The workaround below is only needed on v2.294.0 and earlier.
+
 The docs say that ending an experiment freezes the results and unlocks the flag; then you update the flag so everyone gets the winner. When I did exactly that (variation `B` at 100% on the flag), **new visitors still split 50/50**.
 
 The reason, from Flagsmith's source:
