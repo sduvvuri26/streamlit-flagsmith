@@ -222,6 +222,12 @@ I wired the package into one page of my own Streamlit app (see below), then crea
 - **Flagsmith's verdict:** B beats A, **+39.3% lift, 98% chance to be best** (observed 42.2% vs 30.3%).
 - **Rollout:** after ending the experiment, B is served to 100% of visitors through the same flag. I checked 100 new identities (all B) and fresh browser visitors (all saw layout B).
 
+The two layouts being tested, on the same page with the same data. Layout B adds a row of one-click popular rivalries; the conversion is a visitor exploring a matchup other than the one they landed on.
+
+![Layout A (control): the original Matchup page. Layout B (variant): the same page with a row of Popular rivalries buttons](docs/images/layout-a-vs-b.png)
+
+Flagsmith's verdict:
+
 ![Flagsmith's results page for matchup-layout-v1: 400 enrolled, Variant (layout B) wins with a 98% chance to be best and +39.3% lift](docs/images/experiment-results.png)
 
 *Flagsmith calls the versions **Control** (layout A) and **Variant** (layout B).*
