@@ -255,7 +255,7 @@ What worked:
      -d '[{"id": <rollout-winner feature-segment id>, "priority": 0}, {"id": <experiment one>, "priority": 1}]'
    ```
 
-Experimentation is in beta, so this may change in later versions.
+Experimentation is in beta; this behaviour was fixed in v2.295.0 (see the note above).
 
 ### Segments in action
 
