@@ -288,6 +288,27 @@ The compact view is just one example. Target on any trait: `device`, `locale` an
 
   Layout A is the page as it was. The import is guarded, so the page still works without the package.
 
+  The Flagsmith wiring on that page (excerpt from the private app):
+
+  ```python
+  try:
+      from streamlit_flagsmith import Experiment, browser_traits, feature
+  except ImportError:
+      Experiment = feature = browser_traits = None
+
+  exp = Experiment("matchup_layout", events=["matchup_compared"]) if Experiment else None
+  layout_b = exp is not None and exp.variant == "B"  # reading the variant records the exposure
+  compact = feature is not None and feature("compact_matchup", traits=browser_traits()).enabled
+
+  if layout_b:
+      st.markdown("**Popular rivalries**")
+      ...  # one button per top pair: 3 on phones, 6 otherwise
+
+  # Conversion: the visitor explored a pair other than the one they landed on (once per session).
+  if exp is not None and pair != landing and not st.session_state.get("_matchup_explored"):
+      st.session_state["_matchup_explored"] = exp.track("matchup_compared")
+  ```
+
 ## Limitations
 
 - **First-ever page load:** before the browser has replied with a new visitor's ID (a fraction of a second), the control is shown and nothing is recorded. The app then reruns with the ID.
