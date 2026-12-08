@@ -95,16 +95,14 @@ Open http://localhost:8000 and create an account, an organisation and a project.
 
 ### 3. Install
 
-Not on PyPI yet, so install from GitHub:
-
 ```bash
-pip install "git+https://github.com/sduvvuri26/streamlit-flagsmith"
+pip install streamlit-flagsmith
 ```
 
 or with uv:
 
 ```bash
-uv add "git+https://github.com/sduvvuri26/streamlit-flagsmith"
+uv add streamlit-flagsmith
 ```
 
 Requires Python 3.11+, Streamlit 1.67+ (for Components v2) and `flagsmith` 6.6+.
@@ -217,18 +215,18 @@ Flagsmith is the decision-maker and the scorekeeper. This package is the wiring 
 
 I wired the package into one page of my own Streamlit app (see below), then created the experiment `matchup-layout-v1`:
 
-- Real browser visits for the end-to-end check, plus **400 simulated visitors** from [`examples/simulate_traffic.py`](examples/simulate_traffic.py).
+- Real browser visits for the end-to-end check, plus **400 simulated visitors** from [`examples/simulate_traffic.py`](https://github.com/sduvvuri26/streamlit-flagsmith/blob/main/examples/simulate_traffic.py).
 - The simulator uses the real SDK: real exposures and real conversion events. Only the visitors are pretend, with conversion rates set to 30% for A and 38% for B.
 - **Flagsmith's verdict:** B beats A, **+39.3% lift, 98% chance to be best** (observed 42.2% vs 30.3%).
 - **Rollout:** after ending the experiment, B is served to 100% of visitors through the same flag. I checked 100 new identities (all B) and fresh browser visitors (all saw layout B).
 
 The two layouts being tested, on the same page with the same data. Layout B adds a row of one-click popular rivalries; the conversion is a visitor exploring a matchup other than the one they landed on.
 
-![Layout A (control): the original Matchup page. Layout B (variant): the same page with a row of Popular rivalries buttons](docs/images/layout-a-vs-b.png)
+![Layout A (control): the original Matchup page. Layout B (variant): the same page with a row of Popular rivalries buttons](https://raw.githubusercontent.com/sduvvuri26/streamlit-flagsmith/main/docs/images/layout-a-vs-b.png)
 
 Flagsmith's verdict:
 
-![Flagsmith's results page for matchup-layout-v1: 400 enrolled, Variant (layout B) wins with a 98% chance to be best and +39.3% lift](docs/images/experiment-results.png)
+![Flagsmith's results page for matchup-layout-v1: 400 enrolled, Variant (layout B) wins with a 98% chance to be best and +39.3% lift](https://raw.githubusercontent.com/sduvvuri26/streamlit-flagsmith/main/docs/images/experiment-results.png)
 
 *Flagsmith calls the versions **Control** (layout A) and **Variant** (layout B).*
 
@@ -267,11 +265,11 @@ Experimentation is in beta; this behaviour was fixed in v2.295.0 (see the note a
 
 Beyond the A/B test, the same package does targeting. Here's the same Matchup page, one visit from a laptop and one from a phone. `browser_traits()` sends `device`, the `mobile_visitors` segment matches the phone, and `feature("compact_matchup")` comes back enabled only there: 3 rivalries instead of 6, and a "Compact view" label.
 
-![Laptop (left) gets the full layout; phone (right) gets the compact layout](docs/images/segments-laptop-vs-phone.png)
+![Laptop (left) gets the full layout; phone (right) gets the compact layout](https://raw.githubusercontent.com/sduvvuri26/streamlit-flagsmith/main/docs/images/segments-laptop-vs-phone.png)
 
 In Flagsmith, that's one segment override on the `compact_matchup` flag. No code change is needed to turn it on or off.
 
-![The compact_matchup flag's Segment Overrides tab, with mobile_visitors enabled](docs/images/segments-flagsmith.png)
+![The compact_matchup flag's Segment Overrides tab, with mobile_visitors enabled](https://raw.githubusercontent.com/sduvvuri26/streamlit-flagsmith/main/docs/images/segments-flagsmith.png)
 
 The compact view is just one example. Target on any trait: `device`, `locale` and `timezone` from `browser_traits()`, or your own, e.g. `traits={**browser_traits(), "plan": "pro"}`, then create the matching segment in Flagsmith and put whatever you like inside the `if`.
 

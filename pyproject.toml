@@ -8,10 +8,28 @@ authors = [
 ]
 requires-python = ">=3.11"
 license = "MIT"
+license-files = ["LICENSE"]
+keywords = ["streamlit", "flagsmith", "ab-testing", "feature-flags", "experimentation", "streamlit-component"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Software Development :: Libraries",
+]
 dependencies = [
     "flagsmith>=6.6",
     "streamlit>=1.67",
 ]
+
+[project.urls]
+Homepage = "https://github.com/sduvvuri26/streamlit-flagsmith"
+Source = "https://github.com/sduvvuri26/streamlit-flagsmith"
+Issues = "https://github.com/sduvvuri26/streamlit-flagsmith/issues"
+Demo = "https://youtu.be/GiokeS2wJBY"
 
 [build-system]
 requires = ["uv_build>=0.13.7,<0.14.0"]
